@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Shopper Challenge | Consumer Behavior Study</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --primary: #38bdf8;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Top HUD / Progress Bar */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.35s ease;
+    }
+
+    h1 { font-size: 1.55rem; line-height: 1.3; margin-bottom: 14px; }
+    h2 { font-size: 1.2rem; line-height: 1.45; margin-bottom: 20px; font-weight: 600; }
+    p { color: var(--muted); line-height: 1.6; margin-bottom: 16px; font-size: 0.95rem; }
+
+    .scenario-box {
+      background: rgba(15, 23, 42, 0.75);
+      border-left: 4px solid var(--accent);
+      padding: 16px 18px;
+      border-radius: 10px;
+      margin-bottom: 22px;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    /* Options Styling */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px 18px;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .option-btn.selected {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--primary);
+    }
+
+    /* Likert Scale Styling */
+    .likert-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .likert-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 16px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .likert-btn strong { font-size: 1.25rem; color: var(--primary); }
+    .likert-btn span { font-size: 0.72rem; color: var(--muted); text-align: center; }
+
+    .likert-btn:hover, .likert-btn.selected {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    /* Other text input */
+    .other-wrapper {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .other-input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--primary), #0284c7);
+      color: #0f172a;
+      font-weight: 700;
+      border: none;
+      padding: 14px 26px;
+      border-radius: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .primary-btn:hover { opacity: 0.92; }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .back-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .back-btn:hover { color: var(--text); border-color: var(--muted); }
+
+    .summary-card {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--success);
+      border-radius: 14px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 540px) {
+      .game-container { padding: 22px 18px; }
+      .likert-grid { grid-template-columns: 1fr; }
+      .likert-btn { flex-direction: row; justify-content: space-between; padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-container" id="app">
+    <!-- Content dynamically rendered by JS -->
+  </div>
+
+  <!-- Hidden iframe & form to submit silently to Google Forms -->
+  <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+  <form id="gForm" action="https://docs.google.com/forms/d/e/1FAIpQLSeddVgcHU0MAb8vAM1qqOjYGxVt8q0t_AQHRCZMuP6XyGdaYQ/formResponse" method="POST" target="hidden_iframe"></form>
+
+  <script>
+    const questions = [
+      // SECTION A: Shopper Profile (5 Questions)
+      {
+        stage: "Stage 1: Shopper Profile",
+        entry: "entry.984583348",
+        type: "choice",
+        question: "Gender",
+        options: ["Female", "Male"]
+      },
+      {
+        stage: "Stage 1: Shopper Profile",
+        entry: "entry.1532320422",
+        type: "choice_other",
+        question: "Age",
+        options: ["Below 18", "19-25", "26-35", "36-45", "46-55"]
+      },
+      {
+        stage: "Stage 1: Shopper Profile",
+        entry: "entry.1503509409",
+        type: "choice",
+        question: "Current occupation status",
+        options: [
+          "Full-time student",
+          "Student with part-time job",
+          "Employed (full-time / part-time)",
+          "Self-employed / freelancer",
+          "Unemployed /Retired"
+        ]
+      },
+      {
+        stage: "Stage 1: Shopper Profile",
+        entry: "entry.1306489816",
+        type: "choice",
+        question: "How frequently do you shop online or in-store for non-essential items (e.g., clothing, gadgets, furniture)?",
+        options: [
+          "Rarely (once every few months)",
+          "Occasionally (1-2 times a month)",
+          "Frequently (weekly)",
+          "Very frequently (multiple times a week)"
+        ]
+      },
+      {
+        stage: "Stage 1: Shopper Profile",
+        entry: "entry.1184569150",
+        type: "choice",
+        question: "Which promotional strategy appeals to you the most when shopping?",
+        options: [
+          "Free shipping",
+          "Cashback voucher",
+          "Bundle deals (e.g., \"Buy1,Free1\")",
+          "Fixed-amount discount (e.g., \"RM20 OFF\")",
+          "Percentage discounts (e.g., \"90% OFF)"
+        ]
+      },
+
+      // SECTION B (Part 1): Influence of Discounts on Purchasing Decisions
+      {
+        stage: "Stage 2: Discount Instincts",
+        entry: "entry.484759688",
+        type: "likert",
+        question: "I actively wait for sales or promotional events before making planned purchases."
+      },
+      {
+        stage: "Stage 2: Discount Instincts",
+        entry: "entry.96110789",
+        type: "likert",
+        question: "A promotional discount often persuades me to switch from my preferred brand to a competing brand."
+      },
+      {
+        stage: "Stage 2: Discount Instincts",
+        entry: "entry.455900207",
+        type: "likert",
+        question: "Limited-time offers (e.g., 24-hour flash sale) create a sense of urgency that speeds up my decision to buy."
+      },
+      {
+        stage: "Stage 2: Discount Instincts",
+        entry: "entry.334405693",
+        type: "likert",
+        question: "Bundle promotions (e.g., \"BUY 1, FREE 1\") motivate me to purchase larger quantities than I originally intended."
+      },
+      {
+        stage: "Stage 2: Discount Instincts",
+        entry: "entry.2063227325",
+        type: "likert",
+        question: "Without a discount or promo code, I am likely to abandon my shopping cart or delay buying an item."
+      },
+
+      // SECTION B (Part 2 - Duplicate in original form kept for 100% form sync)
+      {
+        stage: "Stage 2: Discount Instincts (Check)",
+        entry: "entry.608149400",
+        type: "likert",
+        question: "I actively wait for sales or promotional events before making planned purchases."
+      },
+      {
+        stage: "Stage 2: Discount Instincts (Check)",
+        entry: "entry.1739040520",
+        type: "likert",
+        question: "A promotional discount often persuades me to switch from my preferred brand to a competing brand."
+      },
+      {
+        stage: "Stage 2: Discount Instincts (Check)",
+        entry: "entry.1659912146",
+        type: "likert",
+        question: "Limited-time offers (e.g., 24-hour flash sale) create a sense of urgency that speeds up my decision to buy."
+      },
+      {
+        stage: "Stage 2: Discount Instincts (Check)",
+        entry: "entry.1252878088",
+        type: "likert",
+        question: "Bundle promotions (e.g., \"BUY 1, FREE 1\") motivate me to purchase larger quantities than I originally intended."
+      },
+      {
+        stage: "Stage 2: Discount Instincts (Check)",
+        entry: "entry.1976978853",
+        type: "likert",
+        question: "Without a discount or promo code, I am likely to abandon my shopping cart or delay buying an item."
+      },
+
+      // SECTION C: Perception of Saving Money and Unnecessary Purchases
+      {
+        stage: "Stage 3: Cart Psychology",
+        entry: "entry.1121018910",
+        type: "likert",
+        question: "Buying a discounted item makes me feel like I am saving more money even if I was not planning to buy it."
+      },
+      {
+        stage: "Stage 3: Cart Psychology",
+        entry: "entry.1305809463",
+        type: "likert",
+        question: "I often purchase items I do not actually need simply because the discount seems too good to pass up."
+      },
+      {
+        stage: "Stage 3: Cart Psychology",
+        entry: "entry.231036662",
+        type: "likert",
+        question: "I add extra items to my cart solely to meet the minimum spending requirement for a voucher or free shipping voucher."
+      },
+      {
+        stage: "Stage 3: Cart Psychology",
+        entry: "entry.540200056",
+        type: "likert",
+        question: "Focusing on the \"amount saved\" or \"item discount\" reduces the guilt I feel when spending money on impules purchases."
+      },
+      {
+        stage: "Stage 3: Cart Psychology",
+        entry: "entry.591434388",
+        type: "likert",
+        question: "After a major promotional sale, I sometimes realize I bought items that I rarely or never ever use."
+      },
+
+      // SECTION D: Price Anchoring and Perceived Product Value
+      {
+        stage: "Stage 4: Price Tag Illusions",
+        entry: "entry.1884799894",
+        type: "likert",
+        question: "Seeing a crossed-out original price next to a lower sale price (e.g., RM100 -> RM69) males the deal feel significantly more valuable."
+      },
+      {
+        stage: "Stage 4: Price Tag Illusions",
+        entry: "entry.1903616574",
+        type: "likert",
+        question: "I rely on the listed \"original retail price\" to judge the quality and true worth of a discounted product."
+      },
+      {
+        stage: "Stage 4: Price Tag Illusions",
+        entry: "entry.1889595022",
+        type: "likert",
+        question: "A product marked down from RM150 to RM100 feels like a better bargain than a similar product priced plainly at RM100 with no discount label."
+      },
+      {
+        stage: "Stage 4: Price Tag Illusions",
+        entry: "entry.1726260285",
+        type: "likert",
+        question: "When browsing a product category, seeing an expensive premium option first makes mid-priced items seem much more affordable."
+      },
+      {
+        stage: "Stage 4: Price Tag Illusions",
+        entry: "entry.1845186130",
+        type: "likert",
+        question: "Even when I suspect a retailer inflated the original price before applying a discount, the marked-down price still makes the offer attractive."
+      },
+
+      // SECTION E: Behavioral Scenario Checks (3 Scenarios)
+      {
+        stage: "Final Boss: Checkout Scenarios (1/3)",
+        entry: "entry.1643333218",
+        type: "choice",
+        scenario: "You are shopping for a pair of wireless headphones. You see two listings with identical features and customer reviews:<br><br><strong>Option A:</strong> Listed at RM40 (regular everyday price)<br><strong>Option B:</strong> Listed at <s>RM50</s> RM40 (20% OFF LIMITED DEAL!)",
+        question: "Which option are you more likely to choose?",
+        options: [
+          "OPTION A",
+          "OPTION B",
+          "No preference -I view both as having the exact same value"
+        ]
+      },
+      {
+        stage: "Final Boss: Checkout Scenarios (2/3)",
+        entry: "entry.238550451",
+        type: "choice_other",
+        scenario: "You visit an online store to buy a RM300 sport shoes you need. At checkout, a pop-up offers: <em>\"Spend RM350 today and get RM15 OFF your total!\"</em> To qualify, you add RM59 water bottle you were not planning to buy, bringing your final payment to RM344.",
+        question: "What would you do?",
+        options: [
+          "Add the water bottle - paying RM344 for both items feels like a smart way to save RM15",
+          "Skip the offer and pay RM300 only for the sport shoes I originally needed",
+          "Browse for another item closer to RM50 to maximize the discount"
+        ]
+      },
+      {
+        stage: "Final Boss: Checkout Scenarios (3/3)",
+        entry: "entry.1032706328",
+        type: "choice_other",
+        scenario: "You are browsing online and find a perfume priced at RM99. You like it even though you do not urgently need one. Next to the \"add to cart\" button, a red banner states: <em>\"Flash Sale Ends in 00:09:59 - Price goes back to RM110 after timer ended!\"</em>",
+        question: "How would you most likely respond?",
+        options: [
+          "Buy it immediately before the timer runs out so I don't miss the 10% discount",
+          "Leave the page to think about it even if I risk paying RM110 later",
+          "Close the page - countdown timers make me feel pressured or skeptical"
+        ]
+      }
+    ];
+
+    const likertLabels = [
+      { val: "1", text: "Strongly Disagree" },
+      { val: "2", text: "Disagree" },
+      { val: "3", text: "Neutral" },
+      { val: "4", text: "Agree" },
+      { val: "5", text: "Strongly Agree" }
+    ];
+
+    let currentStep = -1; // -1 = Welcome Screen
+    const answers = {};
+    const app = document.getElementById("app");
+
+    function render() {
+      // Welcome Screen
+      if (currentStep === -1) {
+        app.innerHTML = `
+          <div class="hud"><span class="badge">🛒 CONSUMER DECISION SIMULATOR</span><span>~3–5 mins</span></div>
+          <h1>The Influence of Discounts & Promotional Strategies on Consumer Purchasing Decisions</h1>
+          <p>Step into a quick interactive shopping simulation! You will move through 4 quick stages and 3 real-world checkout scenarios to discover your shopper mindset.</p>
+          <p style="font-size: 0.85rem; background: rgba(15,23,42,0.6); padding: 12px; border-radius: 10px;">
+            🔒 <strong>Research Ethics Notice:</strong> Your responses are completely confidential, anonymous, and analyzed strictly in aggregate for academic research.
+          </p>
+          <div style="margin-top: 26px;">
+            <button class="primary-btn" onclick="startGame()">Start Shopping Challenge →</button>
+          </div>
+        `;
+        return;
+      }
+
+      // Completion Screen
+      if (currentStep >= questions.length) {
+        const persona = calculatePersona();
+        app.innerHTML = `
+          <div class="hud"><span class="badge" style="color:#10b981; background:rgba(16,185,129,0.15);">✓ RESPONSE RECORDED</span><span>100% Complete</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
+          <h1>Thank You for Completing the Challenge!</h1>
+          <p>Your responses have been securely submitted to our academic research database.</p>
+          <div class="summary-card">
+            <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:#10b981; font-weight:700;">Your Shopper Archetype</div>
+            <h2 style="margin: 6px 0 8px 0; color: #fff;">${persona.title}</h2>
+            <p style="margin:0; color:#e2e8f0; font-size:0.92rem;">${persona.desc}</p>
+          </div>
+          <p style="font-size:0.85rem;">You may now close this tab. Thank you again for your valuable contribution!</p>
+        `;
+        return;
+      }
+
+      // Question Screen
+      const q = questions[currentStep];
+      const pct = Math.round(((currentStep) / questions.length) * 100);
+      const savedVal = answers[q.entry] || "";
+
+      let html = `
+        <div class="hud">
+          <span class="badge">${q.stage}</span>
+          <span>Question ${currentStep + 1} of ${questions.length}</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      `;
+
+      if (q.scenario) {
+        html += `<div class="scenario-box">${q.scenario}</div>`;
+      }
+
+      html += `<h2>${q.question}</h2>`;
+
+      if (q.type === "likert") {
+        html += `<div class="likert-grid">`;
+        likertLabels.forEach(item => {
+          const isSel = savedVal === item.val ? "selected" : "";
+          html += `
+            <button class="likert-btn ${isSel}" onclick="selectAnswer('${item.val}')">
+              <strong>${item.val}</strong>
+              <span>${item.text}</span>
+            </button>
+          `;
+        });
+        html += `</div>`;
+      } else {
+        html += `<div class="options-list">`;
+        q.options.forEach(opt => {
+          const isSel = savedVal === opt ? "selected" : "";
+          const escapedOpt = opt.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+          html += `
+            <button class="option-btn ${isSel}" onclick="selectAnswer('${escapedOpt}')">
+              <span>${opt}</span>
+            </button>
+          `;
+        });
+
+        if (q.type === "choice_other") {
+          const isCustom = savedVal && !q.options.includes(savedVal) ? savedVal : "";
+          html += `
+            <div class="other-wrapper">
+              <input type="text" id="otherText" class="other-input" placeholder="Other (please specify)..." value="${isCustom}">
+              <button class="primary-btn" style="padding: 10px 18px;" onclick="submitOther()">Next →</button>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      }
+
+      html += `
+        <div class="nav-footer">
+          <button class="back-btn" onclick="prevStep()">← Back</button>
+          <span style="font-size:0.8rem; color:var(--muted);">Click an option to continue</span>
+        </div>
+      `;
+
+      app.innerHTML = html;
+    }
+
+    function startGame() {
+      currentStep = 0;
+      render();
+    }
+
+    function prevStep() {
+      if (currentStep > 0) {
+        currentStep--;
+        render();
+      } else {
+        currentStep = -1;
+        render();
+      }
+    }
+
+    function selectAnswer(val) {
+      // Decode HTML entities if any
+      const txt = document.createElement("textarea");
+      txt.innerHTML = val;
+      answers[questions[currentStep].entry] = txt.value;
+
+      if (currentStep === questions.length - 1) {
+        submitToGoogleForm();
+      }
+      currentStep++;
+      render();
+    }
+
+    function submitOther() {
+      const val = document.getElementById("otherText").value.trim();
+      if (!val) {
+        alert("Please enter your response or select one of the options above.");
+        return;
+      }
+      answers[questions[currentStep].entry] = val;
+      if (currentStep === questions.length - 1) {
+        submitToGoogleForm();
+      }
+      currentStep++;
+      render();
+    }
+
+    function calculatePersona() {
+      // Neutral fun summary based on Likert average (does not affect data submitted)
+      let sum = 0, count = 0;
+      questions.forEach(q => {
+        if (q.type === "likert" && answers[q.entry]) {
+          sum += parseInt(answers[q.entry], 10);
+          count++;
+        }
+      });
+      const avg = count ? sum / count : 3;
+      if (avg >= 3.7) {
+        return {
+          title: "🔥 The Deal Hunter",
+          desc: "You love spotting a bargain, flash sales catch your attention fast, and crossed-out price tags make shopping feel rewarding."
+        };
+      } else if (avg >= 2.6) {
+        return {
+          title: "⚖️ The Strategic Balance Shopper",
+          desc: "You appreciate good promotions and vouchers, yet you still pause to weigh value before rushing to checkout."
+        };
+      } else {
+        return {
+          title: "🛡️ The Intentional Minimalist",
+          desc: "Countdown timers and flashy discount tags rarely sway you—you buy based on genuine need rather than promotional hype."
+        };
+      }
+    }
+
+    function submitToGoogleForm() {
+      const form = document.getElementById("gForm");
+      form.innerHTML = "";
+
+      Object.keys(answers).forEach(entryId => {
+        const qObj = questions.find(item => item.entry === entryId);
+        const val = answers[entryId];
+
+        // Handle Google Forms "Other" option format if custom text was entered
+        if (qObj && qObj.type === "choice_other" && !qObj.options.includes(val)) {
+          const radioOther = document.createElement("input");
+          radioOther.type = "hidden";
+          radioOther.name = entryId;
+          radioOther.value = "__other_option__";
+          form.appendChild(radioOther);
+
+          const textOther = document.createElement("input");
+          textOther.type = "hidden";
+          textOther.name = entryId + ".other_option_response";
+          textOther.value = val;
+          form.appendChild(textOther);
+        } else {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = entryId;
+          input.value = val;
+          form.appendChild(input);
+        }
+      });
+
+      form.submit();
+    }
+
+    render();
+  </script>
+</body>
+</html>
