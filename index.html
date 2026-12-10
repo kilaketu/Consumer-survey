@@ -598,7 +598,7 @@
     function submitToGoogleForm() {
       const params = new URLSearchParams();
       params.append("fvv", "1");
-      params.append("pageHistory", "0,1,2,3");
+      params.append("pageHistory", "0,1,2,3,4");
 
       Object.keys(answers).forEach(entryId => {
         const qObj = questions.find(item => item.entry === entryId);
