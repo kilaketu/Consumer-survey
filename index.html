@@ -224,10 +224,10 @@
 <body>
 
   <div class="game-container" id="app"></div>
+  <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+  <form id="gForm" action="https://docs.google.com/forms/d/e/1FAIpQLSeddVgcHU0MAb8vAM1qqOjYGxVt8q0t_AQHRCZMuP6XyGdaYQ/formResponse" method="POST" target="hidden_iframe"></form>
 
   <script>
-    const FORM_ACTION_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeddVgcHU0MAb8vAM1qqOjYGxVt8q0t_AQHRCZMuP6XyGdaYQ/formResponse";
-
     const questions = [
       // Stage 1: Profile & Shopping Habits (5)
       {
@@ -542,13 +542,27 @@
       }
     }
 
+    function finishWithSubmittingScreen() {
+      app.innerHTML = `
+        <div class="hud"><span class="badge">⏳ SUBMITTING</span><span>Saving responses...</span></div>
+        <h1>Submitting Your Responses...</h1>
+        <p>Please wait a moment while we record your answers securely.</p>
+      `;
+      submitToGoogleForm();
+      setTimeout(() => {
+        currentStep++;
+        render();
+      }, 1200);
+    }
+
     function selectAnswer(val) {
       const txt = document.createElement("textarea");
       txt.innerHTML = val;
       answers[questions[currentStep].entry] = String(txt.value);
 
       if (currentStep === questions.length - 1) {
-        submitToGoogleForm();
+        finishWithSubmittingScreen();
+        return;
       }
       currentStep++;
       render();
@@ -562,7 +576,8 @@
       }
       answers[questions[currentStep].entry] = String(val);
       if (currentStep === questions.length - 1) {
-        submitToGoogleForm();
+        finishWithSubmittingScreen();
+        return;
       }
       currentStep++;
       render();
@@ -596,31 +611,47 @@
     }
 
     function submitToGoogleForm() {
-      const params = new URLSearchParams();
-      params.append("fvv", "1");
-      params.append("pageHistory", "0,1,2,3,4");
+      const form = document.getElementById("gForm");
+      form.innerHTML = "";
+
+      const fvvInput = document.createElement("input");
+      fvvInput.type = "hidden";
+      fvvInput.name = "fvv";
+      fvvInput.value = "1";
+      form.appendChild(fvvInput);
+
+      const pageInput = document.createElement("input");
+      pageInput.type = "hidden";
+      pageInput.name = "pageHistory";
+      pageInput.value = "0,1,2,3,4";
+      form.appendChild(pageInput);
 
       Object.keys(answers).forEach(entryId => {
         const qObj = questions.find(item => item.entry === entryId);
         const val = String(answers[entryId]);
 
         if (qObj && qObj.type === "choice_other" && !qObj.options.includes(val)) {
-          params.append(entryId, "__other_option__");
-          params.append(entryId + ".other_option_response", val);
+          const radioOther = document.createElement("input");
+          radioOther.type = "hidden";
+          radioOther.name = entryId;
+          radioOther.value = "__other_option__";
+          form.appendChild(radioOther);
+
+          const textOther = document.createElement("input");
+          textOther.type = "hidden";
+          textOther.name = entryId + ".other_option_response";
+          textOther.value = val;
+          form.appendChild(textOther);
         } else {
-          params.append(entryId, val);
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = entryId;
+          input.value = val;
+          form.appendChild(input);
         }
       });
 
-      fetch(FORM_ACTION_URL, {
-        method: "POST",
-        mode: "no-cors",
-        keepalive: true,
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
-        },
-        body: params.toString()
-      }).catch(() => {});
+      form.submit();
     }
 
     render();
